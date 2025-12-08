@@ -30,12 +30,6 @@
 #include <linux/rseq.h>
 #include <linux/android_kabi.h>
 
-#ifdef OPLUS_FEATURE_HEALTHINFO
-#ifdef CONFIG_OPLUS_JANK_INFO
-#include <linux/healthinfo/jank_monitor.h>
-#endif
-#endif /* OPLUS_FEATURE_HEALTHINFO */
-
 #ifdef VENDOR_EDIT
 extern void show_regs(struct pt_regs *);
 #endif /* VENDOR_EDIT */
@@ -234,22 +228,6 @@ enum fps {
 
 #endif
 
-#ifdef OPLUS_FEATURE_SCHED_ASSIST
-extern int sysctl_sched_assist_enabled;
-extern int sysctl_sched_assist_scene;
-#endif /* OPLUS_FEATURE_SCHED_ASSIST */
-#ifdef OPLUS_FEATURE_SCHED_ASSIST
-extern int sysctl_cpu_multi_thread;
-#endif
-#ifdef OPLUS_FEATURE_SCHED_ASSIST
-extern int sysctl_slide_boost_enabled;
-extern int sysctl_boost_task_threshold;
-#endif /* OPLUS_FEATURE_SCHED_ASSIST */
-#ifdef OPLUS_FEATURE_SCHED_ASSIST
-extern int sysctl_prefer_silver;
-extern int sysctl_heavy_task_thresh;
-extern int sysctl_cpu_util_thresh;
-#endif /* OPLUS_FEATURE_SCHED_ASSIST */
 /* Task command name length: */
 #define TASK_COMM_LEN			16
 
@@ -832,11 +810,6 @@ union rcu_special {
 	} b; /* Bits. */
 	u32 s; /* Set of bits. */
 };
-
-#ifdef CONFIG_OPLUS_FEATURE_RT_INFO
-typedef void (*rt_info_handler)(void *task);
-extern void register_rt_info_handler(rt_info_handler func);
-#endif
 
 enum perf_event_task_context {
 	perf_invalid_context = -1,
@@ -1430,25 +1403,6 @@ struct task_struct {
 	int				latency_record_count;
 	struct latency_record		latency_record[LT_SAVECOUNT];
 #endif
-#if defined(OPLUS_FEATURE_MEMLEAK_DETECT) && defined(CONFIG_ION) && defined(CONFIG_DUMP_TASKS_MEM)
-	struct list_head user_tasks;
-	atomic64_t ions;
-#endif
-
-#ifdef CONFIG_OPLUS_FEATURE_UID_PERF
-#define UID_PERF_EVENTS 3
-	struct perf_event* uid_pevents[UID_PERF_EVENTS];
-	long long uid_counts[UID_PERF_EVENTS];
-	long long uid_prev_counts[UID_PERF_EVENTS];
-	long long uid_leaving_counts[UID_PERF_EVENTS];
-
-	/* define for grouping info */
-#define UID_GROUP_SIZE 8
-	long long uid_group[UID_GROUP_SIZE];
-	long long uid_group_prev_counts[UID_GROUP_SIZE];
-	long long uid_group_snapshot_prev_counts[UID_GROUP_SIZE];
-#endif
-
 	/*
 	 * Time slack values; these are used to round up poll() and
 	 * select() etc timeout values. These are in nanoseconds.
@@ -1557,48 +1511,7 @@ struct task_struct {
 	/* Used by LSM modules for access restriction: */
 	void				*security;
 #endif
-#ifdef OPLUS_FEATURE_SCHED_ASSIST
-	int ux_state;
-	atomic64_t inherit_ux;
-	struct list_head ux_entry;
-	int ux_depth;
-	u64 enqueue_time;
-	u64 inherit_ux_start;
-#endif /* OPLUS_FEATURE_SCHED_ASSIST */
-#ifdef OPLUS_FEATURE_SCHED_ASSIST
-//#ifdef CONFIG_UXCHAIN_V2
-	int ux_once;
-	u64 get_mmlock_ts;
-	int get_mmlock;
-#endif
 
-#ifdef OPLUS_FEATURE_HEALTHINFO
-#ifdef CONFIG_OPLUS_JANK_INFO
-	int jank_trace;
-	struct jank_monitor_info jank_info;
-	unsigned in_mutex:1;
-	unsigned in_downread:1;
-	unsigned in_downwrite:1;
-	unsigned in_futex:1;
-	unsigned in_binder:1;
-	unsigned in_epoll:1;
-#endif
-#endif /* OPLUS_FEATURE_HEALTHINFO */
-
-#ifdef CONFIG_OPLUS_FEATURE_TPP
-	int tpp_flag;
-#endif /* CONFIG_OPLUS_FEATURE_TPP */
-
-#ifdef CONFIG_OPLUS_FEATURE_IM
-	int im_flag;
-#endif
-
-#ifdef CONFIG_OPLUS_FEATURE_TPD
-	int tpd;
-	int dtpd; /* dynamic tpd task */
-	int dtpdg; /* dynamic tpd task group */
-	int tpd_st; /* affinity decision from im */
-#endif
 	/* task is frozen/stopped (used by the cgroup freezer) */
 	ANDROID_KABI_USE(1, unsigned frozen:1);
 
@@ -2058,6 +1971,7 @@ extern pid_t alloc_svc_tgid;
 #endif /* CONFIG_OPLUS_ION_BOOSTPOOL */
 
 extern void __set_task_comm(struct task_struct *tsk, const char *from, bool exec);
+
 static inline void set_task_comm(struct task_struct *tsk, const char *from)
 {
 	__set_task_comm(tsk, from, false);
