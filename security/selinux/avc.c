@@ -33,9 +33,6 @@
 #include "avc.h"
 #include "avc_ss.h"
 #include "classmap.h"
-#ifdef OPLUS_FEATURE_SELINUX_CONTROL_LOG
-#include <soc/oplus/system/proc.h>
-#endif /* OPLUS_FEATURE_SELINUX_CONTROL_LOG */
 
 #define AVC_CACHE_SLOTS			512
 #define AVC_DEF_CACHE_THRESHOLD		512
@@ -404,12 +401,12 @@ static int avc_add_xperms_decision(struct avc_node *node,
 {
 	struct avc_xperms_decision_node *dest_xpd;
 
-	node->ae.xp_node->xp.len++;
 	dest_xpd = avc_xperms_decision_alloc(src->used);
 	if (!dest_xpd)
 		return -ENOMEM;
 	avc_copy_xperms_decision(&dest_xpd->xpd, src);
 	list_add(&dest_xpd->xpd_list, &node->ae.xp_node->xpd_head);
+	node->ae.xp_node->xp.len++;
 	return 0;
 }
 
@@ -772,11 +769,6 @@ noinline int slow_avc_audit(struct selinux_state *state,
 {
 	struct common_audit_data stack_data;
 	struct selinux_audit_data sad;
-
-#ifdef OPLUS_FEATURE_SELINUX_CONTROL_LOG
-	if (!is_avc_audit_enable())
-		return 0;
-#endif /* OPLUS_FEATURE_SELINUX_CONTROL_LOG */
 
 	if (!a) {
 		a = &stack_data;
