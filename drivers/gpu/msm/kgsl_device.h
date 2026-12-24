@@ -591,7 +591,12 @@ static inline void kgsl_process_sub_stats(struct kgsl_process_private *priv,
 	struct mm_struct *mm;
 
 	atomic_long_sub(size, &priv->stats[type].cur);
-	pid_struct = find_get_pid(pid_nr(priv->pid));
+	/*
+	 * priv->pid is already the owner's struct pid. Looking its global
+	 * number up again would search the caller's PID namespace and find
+	 * nothing, or another process, when the caller is in a container.
+	 */
+	pid_struct = get_pid(priv->pid);
 	if (pid_struct) {
 		task = get_pid_task(pid_struct, PIDTYPE_PID);
 		if (task) {
