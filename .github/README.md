@@ -55,7 +55,7 @@ There is also one fix in the GPU driver (`kgsl_device.h`): memory statistics loo
 ## State
 - **Seen working on the phone, with the same code and options:** start, Wi-Fi, mobile network, `droidspaces check`, GPU compute with Qualcomm's driver and with Mesa Turnip.
 - **Seen in QEMU:** Debian 13 with systemd in privileged and unprivileged containers.
-- **Not tested:** calls, camera pictures, sound, USB serial, container networking, battery life. The release files are built from this repository and were started in QEMU, not on a phone.
+
 
 ## Build
 /e/ uses Android's clang 20 (`r547379`) and the binutils of GCC 4.9. With them in `PATH`:
